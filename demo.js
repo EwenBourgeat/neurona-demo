@@ -192,7 +192,7 @@ function evidence(p) {
   byId('evidence').innerHTML = `<span class="tag">${signal} · ${p.attribution === 'voie' ? 'équipe voie' : 'origine indéterminée'}</span><h3>Pourquoi inspecter ici&nbsp;?</h3><p class="reason"></p><p class="proof"><strong>${p.matches} / ${p.observed}</strong> passages concordants sur le secteur<br>${km(p.start)}–${km(p.end)} km · vers l’${p.direction === 'O' ? 'ouest' : 'est'}</p>`;
   byId('evidence').querySelector('.reason').textContent = p.reason;
 }
-const position = byId('position'), route = byId('route'), direction = byId('direction'), candidate = byId('candidate');
+const position = byId('position'), route = byId('route'), direction = byId('direction'), candidates = byId('candidates');
 let profile, routeWidth, plotShape, positionX, chartWidth;
 function prepareRoute() {
   profile = data.profiles[route.value + '-' + direction.value];
@@ -233,7 +233,9 @@ function updateRoute() {
   byId('route-chart').innerHTML = svg(chartWidth,94,'Rapport médian par tronçon. Les repères verts indiquent les candidats.',
     plotShape + line(x,1,x,93,'#2E9E6B') + `<circle cx="${x}" cy="4" r="3" fill="#2E9E6B"/>`);
   const p = data.top.find(p=>p.route===route.value && p.direction===direction.value && p.start <= m && m < p.end);
-  candidate.value = p ? p.rank : '';
+  for (const radio of candidates.querySelectorAll('input')) {
+    radio.checked = Number(radio.value) === p?.rank;
+  }
   evidence(p);
 }
 function selectCandidate(rank) {
@@ -246,10 +248,25 @@ function selectCandidate(rank) {
   updateRoute();
 }
 function wireRoute() {
-  candidate.add(new Option('Choisir un candidat…',''));
-  candidate.options[0].disabled = true;
-  data.top.forEach(p => candidate.add(new Option(`Rang ${p.rank} · ${km(p.start)} km · ${p.route} ${p.direction}`,p.rank)));
-  candidate.onchange = () => selectCandidate(candidate.value);
+  for (const p of data.top) {
+    const label = document.createElement('label');
+    const radio = document.createElement('input');
+    radio.type = 'radio';
+    radio.name = 'candidate';
+    radio.value = p.rank;
+    const rank = document.createElement('b');
+    rank.textContent = p.rank;
+    const place = document.createElement('span');
+    place.textContent = `${km(p.start)} km`;
+    const way = document.createElement('small');
+    const heading = p.direction === 'O' ? 'ouest' : 'est';
+    way.textContent = `${p.route} · ${heading}`;
+    radio.setAttribute('aria-label', `Rang ${p.rank}, ${km(p.start)} km, voie ${p.route} vers l’${heading}`);
+    place.append(way);
+    label.append(radio, rank, place);
+    candidates.append(label);
+  }
+  candidates.onchange = event => selectCandidate(event.target.value);
   position.oninput = updateRoute;
   for (const control of [route,direction]) control.onchange = () => {prepareRoute();updateRoute();};
   byId('route-chart').onclick = event => {
