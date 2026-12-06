@@ -1,33 +1,32 @@
-# Neurona · Voie ou train ?
+# Neurona · Atelier d’analyse vibratoire
 
-[Ouvrir la démonstration](https://neurona-demo.vercel.app/) · [Explorer la ligne](https://neurona-demo.vercel.app/#ligne) · [Rejouer l’apprentissage](https://neurona-demo.vercel.app/#apprentissage)
+Application locale pour importer une acquisition ferroviaire et évaluer la table statistique et le gradient boosting adaptatif issus des notebooks Neurona. Les deux modèles sont initialisés avant l’ouverture de la station. Les archives de tronçons M1 et DM2 et la carte statistique sont incluses dans le sous-module scientifique, à la révision fixée par Git.
 
-Une enquête de maintenance ferroviaire pour le Data Challenge IA Pau, sujet Alstom. Les flèches permettent de parcourir les scènes. Les deux curseurs fonctionnent aussi au clavier. Le site statique se sert depuis la racine, sans build ni calcul distant.
+## Lancer la station
 
-## Reproduire les résultats affichés
+Dans la version à télécharger, décompresser le dossier puis lancer `python3.12 lancer.py`. Le premier démarrage installe les dépendances et ouvre le navigateur. Les démarrages suivants réutilisent l’environnement installé.
 
-Depuis ce dépôt et un checkout du [projet scientifique](https://github.com/EwenBourgeat/neurona), utiliser la révision indiquée dans `resultats.json` et lancer la commande suivante.
-
-```sh
-python3 tools/export_results.py ../neurona
-python3 -m http.server 8000
-```
-
-Le script lit uniquement les définitions et résultats versionnés. Il projette explicitement les champs utilisés par le site.
-
-- La ligne est une abscisse schématique. Chaque case présente la médiane des rapports mesuré/attendu de la carte, pour la voie et le sens choisis, avec au moins deux passages distincts. Les interruptions de la courbe indiquent un support insuffisant. Les chocs comptent les passages distincts avec confirmation à la tolérance publiée. Les fiches proviennent de `reports/final/top.csv`. Leurs médianes de Vrms portent sur les observations concordantes du lieu et peuvent différer de celles d’une seule case.
-- Les rapports des moteurs B2 proviennent de `experiments/ft3-decouverte/b2_secteurs.csv` (tous les passages). Les scores du rejeu proviennent de `apprentissage_horizons.csv`, apprentissage conjoint, et sont vérifiés contre `apprentissage_tableau.csv`. La table dispose en plus d’une mesure à chaque passage dans `jumeau_horizon.csv`, méthode `adapte`. L’export vérifie le même horizon et la concordance aux budgets communs. Les deux autres modèles affichent un tiret aux budgets non évalués. Le chiffre énergétique couvre le rejeu complet du produit Docker sur l’hôte Ubuntu dans `reports/final/energie.md`.
-- Les trois modèles du rejeu sont la table auto-calibrée, HistGradientBoostingRegressor de scikit-learn et le réseau profond réappris. La source et la portée de chaque résultat sont accessibles à la dernière étape.
-
-## Images et mouvement
-
-Les films et affiches proviennent de la maquette Three.js fournie dans `maquette/`. Le décor est illustratif. Le rendu est précalculé pour que le visiteur puisse ouvrir la démo sans WebGL. La préférence de mouvement réduit, l’économie de données signalée par le navigateur et une cadence insuffisante activent le mode images fixes.
-
-Pour régénérer les médias, installer Playwright pour Python dans un environnement local et disposer de Chrome, de FFmpeg avec libx264/libwebp et du paquet npm three@0.165.0. Le script sert uniquement les ressources locales pendant le rendu.
+Depuis la racine du dépôt, avec Python 3.12 et Git :
 
 ```sh
-npm install --prefix /tmp/neurona-render three@0.165.0
-python tools/render_scene.py /tmp/neurona-render/node_modules/three --chrome /usr/bin/google-chrome
+git submodule update --init --depth 1
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python server.py
 ```
 
-Décor et textures CC0 de Poly Haven. [Alps Field](https://polyhaven.com/a/alps_field), [Leafy Grass](https://polyhaven.com/a/leafy_grass), [Rocks Ground 02](https://polyhaven.com/a/rocks_ground_02). Les retouches sont documentées dans [les crédits de la maquette](maquette/assets/SOURCES.md).
+Ouvrir http://127.0.0.1:43075. Le calcul et les imports restent sur la station. Les résultats se trouvent dans `~/.local/share/neurona-atelier`. La variable `NEURONA_APP_DATA` permet de changer ce répertoire. Utiliser `--port` pour changer le port.
+
+## Importer
+
+Glisser une acquisition dans la zone de dépôt lance son analyse. Un CSV capteur brut au format Alstom, un groupe de CSV simultanés ou un ZIP de la même acquisition sont acceptés. Les noms officiels indiquent le capteur. Pour un unique CSV brut renommé, sélectionner sa position moteur. Les positions prises en charge sont B1-TM1, B1-TM2, B2-TM1 et B2-TM2. La chaîne GPS du notebook extrait les passages et les tronçons admissibles de 20 m. Une acquisition doit comporter une traversée GPS exploitable. L’import est limité à 10 Gio.
+
+Le CSV de tronçons téléchargeable dans l’application contient quatre passages réels de DM2. Il sert également de modèle de format pour une nouvelle rame : `leg,sensor,speed,delta,vrms,bin,voie,direction,start,stop`, avec `train` facultatif. Les temps sont les bornes du support en millisecondes Unix, `bin` l’indice du tronçon de 20 m, `vrms` en g, `speed` et `delta` en km/h. Un fichier représente une rame. Les CSV bruts sont supprimés après le calcul.
+
+## Calcul
+
+L’application appelle les fonctions Encoder, fit_classic et infer_classic de l’expérience de boosting et réutilise la géométrie ainsi que l’extraction du projet scientifique. À la date des données importées, seules les campagnes entièrement antérieures sont disponibles pour démarrer. Les fenêtres déjà acquises forment l’historique de flotte, et les passages terminés de l’import forment le préfixe propre à la rame. Les deux modèles prédisent avant d’intégrer le passage courant. Sans historique antérieur, le premier passage sert uniquement au calage. Chaque import est une analyse indépendante.
+
+Les résultats comprennent l’erreur absolue moyenne (mg) par passage, la moyenne de ces erreurs, les tronçons observés plusieurs fois dans le même sens, et toutes les prédictions exportables en CSV. Le tableau des rapports par tronçon est descriptif. Le classement d’inspection validé du notebook sur les archives est consultable dans Références. Les performances sur une troisième rame doivent être établies sur ses mesures.
+
+Quand M1 est chronologiquement disponible, l’application applique aussi la table gelée du projet et ses seuils P90 et P99. Le champ facultatif `peak` du CSV de tronçons permet de tester les pics. Les dénominateurs du rapport comptent uniquement les mesures pour lesquelles le seuil est défini.

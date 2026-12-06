@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#122b2a"><title>Neurona · Analyse vibratoire</title><link rel="stylesheet" href="/assets/style.css"></head>
+<body>
+<aside class="sidebar"><a class="brand" href="#import"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Neurona</a>
+<nav aria-label="Navigation principale"><a href="#import"><span aria-hidden="true">＋</span> Nouvelle analyse</a><a href="#analyses"><span aria-hidden="true">≡</span> Mes analyses</a><a href="#references"><span aria-hidden="true">▤</span> Références</a></nav>
+<div class="local"><i></i> Station locale</div></aside>
+<main><header class="topbar"><span>Atelier ferroviaire</span><span class="crumb" id="crumb"></span></header>
+<div id="notice" role="alert" hidden></div>
+<section id="import" class="view">
+<header class="heading"><h1>Analyser une rame</h1><p>Importez une acquisition pour comparer les vibrations mesurées aux prédictions de la table statistique et du boosting adaptatif.</p></header>
+<div class="layout"><div><div class="panel input-panel"><header class="panel-head"><h2>Nouvelle acquisition</h2><span class="format">CSV / ZIP</span></header>
+<label class="drop" id="drop" for="files"><span class="upload-icon" aria-hidden="true">↑</span><strong>Déposez vos fichiers ici</strong><span>Un CSV de tronçons, des CSV capteurs simultanés ou un ZIP.</span><span class="choose">Parcourir les fichiers</span>
+<input id="files" type="file" accept=".csv,.zip" multiple></label>
+<ul id="files-list"></ul><div id="sensor-field" hidden><label for="sensor">Position du capteur si elle manque dans le nom du CSV brut</label>
+<select id="sensor"><option value="">Détecter automatiquement</option><option>B1-TM1</option><option>B1-TM2</option><option>B2-TM1</option><option>B2-TM2</option></select></div>
+<div class="action-row"><span id="file-summary">Aucun fichier sélectionné</span><button class="primary" id="launch" disabled>Lancer l’analyse <b aria-hidden="true">→</b></button></div></div>
+<div class="example"><div><strong>Essayer avec la rame DM2</strong><p>Quatre passages réels, prêts à analyser.</p></div><button id="sample" class="secondary">Lancer l’exemple</button></div>
+<details class="formats"><summary>Formats et fichier d’exemple</summary><p>Déposez de un à cinq CSV capteurs Alstom d’une même acquisition, séparés par des points-virgules. Le nom indique la position moteur, par exemple DM2-B2-TM1.csv. Un ZIP peut contenir ces mêmes CSV.</p><p>Pour des données déjà préparées, utilisez les colonnes du CSV d’exemple. Une ligne correspond à un capteur sur un tronçon de 20 m. Les temps sont en millisecondes Unix, la vitesse en km/h et le Vrms en g.</p><a href="/exemple.csv" download>Télécharger le CSV d’exemple ↓</a></details>
+</div><aside class="engines"><div class="engine-top"><h2>Moteurs d’analyse</h2><span id="ready">Connexion…</span></div>
+<div class="model"><i class="swatch table"></i><div><h3>Table statistique</h3><p>Estime la vibration habituelle selon le moteur et la vitesse.</p></div></div>
+<div class="model"><i class="swatch boost"></i><div><h3>Boosting adaptatif</h3><p>Apprend des passages terminés pour prédire le suivant.</p></div></div>
+<div class="library"><small>Historique embarqué</small><strong id="bank">…</strong><a href="#references">Voir les acquisitions <b>↗</b></a></div>
+</aside></div></section>
+<section id="analyses" class="view" hidden><header class="heading"><h1>Mes analyses</h1><p>Résultats enregistrés sur cette station.</p></header><div id="history" class="panel"></div></section>
+<section id="references" class="view" hidden><header class="heading"><h1>Données de référence</h1><p>Les acquisitions embarquées permettent de démarrer les modèles. Pour chaque analyse, seules les campagnes terminées avant la première mesure importée alimentent la référence.</p></header><div id="reference-list" class="ref-grid"></div><a class="secondary" href="/reference/carte" target="_blank" rel="noopener">Ouvrir la carte d’inspection du notebook ↗</a></section>
+<section id="run" class="view" hidden><header class="heading run-heading"><div><h1 id="run-title">Analyse en cours</h1><p id="run-desc"></p></div><a id="export" class="secondary" hidden>Télécharger les prédictions ↓</a></header>
+<div id="progress-box" class="panel progress-box" role="status"><h2 id="stage">Préparation</h2><progress id="progress" max="100" value="0"></progress></div>
+<div id="results" hidden><div id="stats" class="stats"></div><div class="panel results-panel"><h2>Erreur de prédiction par passage</h2><p>Écart absolu moyen entre vibration prévue et vibration mesurée, en millièmes de g. Plus la valeur est basse, plus la prédiction est précise.</p><div class="legend"><span><i class="swatch table"></i> Table statistique</span><span><i class="swatch boost"></i> Boosting adaptatif</span></div><div id="chart"></div>
+<details class="formats"><summary>Valeurs par passage</summary><div id="passages" class="overflow"></div></details></div>
+<div class="panel results-panel" id="fixed-panel" hidden><h2>Comparaison à la référence fixe M1</h2><p id="fixed-description"></p></div>
+<div class="panel results-panel"><h2>Tronçons à examiner</h2><p>Jusqu’à huit tronçons observés sur au moins deux passages, triés par rapport médian entre mesure et prédiction statistique. Le rapport ×1 correspond au niveau attendu.</p><div id="sectors" class="overflow"></div></div></div>
+</section>
+</main><script src="/assets/app.js" defer></script></body></html>
