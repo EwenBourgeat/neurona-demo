@@ -9,6 +9,13 @@ const elem = (name, value, cls) => {
   return node;
 };
 let chosen=[], uploading=false, selection=0, navigation=0;
+const inBrowser = document.documentElement.dataset.runtime === 'browser';
+let exportUrl;
+if (inBrowser) {
+  byId('station-label').textContent = 'Station web';
+  byId('history-location').textContent = 'Résultats enregistrés dans ce navigateur.';
+  byId('browser-mode-note').hidden = false;
+}
 function notice(message='') {
   byId('notice').textContent=message;
   byId('notice').hidden=!message;
@@ -30,8 +37,8 @@ function view(id) {
   byId('crumb').textContent={import:'Nouvelle analyse',references:'Références',analyses:'Mes analyses',run:'Analyse'}[id];
 }
 async function loadReference() {
-  const {trains}=await requestJSON('/api/reference');
-  byId('ready').textContent='● Prêts';
+  const {trains}=await requestJSON(inBrowser ? '/reference.json' : '/api/reference');
+  byId('ready').textContent=inBrowser ? '● Disponibles' : '● Prêts';
   byId('bank').textContent=trains.length+' rames · '+trains.reduce((n,t)=>n+t.passages,0)+' passages';
   const cards=trains.map(train=>{
     const c=elem('article',undefined,'ref-card');
@@ -98,7 +105,8 @@ async function launch(example) {
   byId('launch').disabled=true;byId('sample').disabled=true;byId('files').disabled=true;
   try {
     let answer;
-    if(example) answer=await requestJSON('/api/runs?example=dm2',{method:'POST'});
+    if(inBrowser) answer=browserStation.start(chosen,byId('sensor').value,example);
+    else if(example) answer=await requestJSON('/api/runs?example=dm2',{method:'POST'});
     else {
       const form=new FormData();
       for(const f of chosen) form.append('files',f,f.name);
@@ -142,9 +150,11 @@ function drawChart(data) {
   }
   byId('chart').replaceChildren(svg);
 }
-function displayResult(r) {
+function displayResult(r, csv) {
   byId('progress-box').hidden=true;byId('results').hidden=false;byId('export').hidden=false;
-  byId('export').href='/api/runs/'+r.id+'/export';byId('export').setAttribute('download','');
+  if(csv) exportUrl=URL.createObjectURL(csv);
+  byId('export').href=exportUrl || '/api/runs/'+r.id+'/export';
+  byId('export').setAttribute('download','neurona-'+r.id.slice(0,8)+'.csv');
   byId('run-title').textContent='Analyse · '+r.train;
   byId('run-desc').textContent=(r.example?'Exemple réel · ':'')+'Référence de départ : '+r.reference.join(' et ')+'. '+
     fmt(r.evaluated)+' passages évalués · '+r.sensors+' capteurs.'+(r.calibration?' Le premier passage a servi au calage.':'');
@@ -166,6 +176,7 @@ function displayResult(r) {
 }
 async function navigate(){
   const rev=++navigation;
+  if(exportUrl) {URL.revokeObjectURL(exportUrl);exportUrl=null;}
   let hash=location.hash.slice(1)||'import';
   if(hash==='ligne')hash='import';
   notice();
@@ -174,15 +185,20 @@ async function navigate(){
     byId('run-title').textContent='Analyse en cours';byId('run-desc').textContent='';
     byId('stage').textContent='Chargement de l’analyse';byId('progress').value=0;
     while(rev===navigation) {
-      const data=await requestJSON('/api/runs/'+hash.split('/')[1]);
+      const id=hash.split('/')[1];
+      const data=inBrowser ? await browserStation.status(id) : await requestJSON('/api/runs/'+id);
       if(rev!==navigation)return;
-      if(data.state==='done'){displayResult(data.result);return;}
+      if(data.state==='done'){
+        displayResult(data.result,data.csv);
+        if(data.unsaved) notice('Stockage du navigateur indisponible. Téléchargez les prédictions avant de fermer cet onglet.');
+        return;
+      }
       if(data.state==='error'){byId('run-title').textContent='Analyse interrompue';byId('progress-box').hidden=true;notice(data.message);return;}
       byId('stage').textContent=data.message;byId('progress').value=data.percent;
       await new Promise(resolve=>setTimeout(resolve,750));
     }
   } else if(hash==='analyses') {
-    view(hash);const runs=await requestJSON('/api/runs');if(rev!==navigation)return;
+    view(hash);const runs=inBrowser ? await browserStation.history() : await requestJSON('/api/runs');if(rev!==navigation)return;
     const entries=runs.map(r=>{
       const a=elem('a',undefined,'history-row');a.href='#analyse/'+r.id;
       const title=elem('div');title.append(elem('strong',r.train+(r.example?' · Exemple':'')),elem('small',date(r.date)+' · '+fmt(r.measures)+' mesures'));

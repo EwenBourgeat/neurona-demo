@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "",
+  "buildCommand": "python3 build_public.py",
+  "outputDirectory": "dist",
+  "rewrites": [
+    {"source": "/reference/carte", "destination": "/reference/carte.html"}
+  ]
+}

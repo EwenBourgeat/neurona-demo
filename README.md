@@ -1,6 +1,10 @@
 # Neurona · Atelier d’analyse vibratoire
 
-Application locale pour importer une acquisition ferroviaire et évaluer la table statistique et le gradient boosting adaptatif issus des notebooks Neurona. Les deux modèles sont initialisés avant l’ouverture de la station. Les archives de tronçons M1 et DM2 et la carte statistique sont incluses dans le sous-module scientifique, à la révision fixée par Git.
+Application pour importer une acquisition ferroviaire et comparer la table statistique au gradient boosting adaptatif des notebooks Neurona. Les archives de tronçons M1 et DM2 et la carte statistique proviennent du sous-module scientifique, à la révision fixée par Git.
+
+## Utiliser la version web
+
+[Ouvrir Neurona sur Vercel](https://neurona-demo.vercel.app/). Glisser un fichier ou choisir **Lancer l’exemple** pour analyser quatre passages réels de DM2. Au premier calcul, le navigateur télécharge le moteur scientifique. Il traite les mesures sur l’appareil et conserve les rapports dans ce navigateur. Le bouton de téléchargement exporte les prédictions en CSV. Pour une campagne de plusieurs gigaoctets, utiliser la station Python décrite ci-dessous.
 
 ## Lancer la station
 
