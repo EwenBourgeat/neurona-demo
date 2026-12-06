@@ -116,6 +116,34 @@ select {padding:6px 8px;border:1px solid var(--line);color:var(--ink);background
 .current output {font-size:clamp(32px,3.2vw,52px)}
 .scope svg,.instrument svg {display:block;width:100%;overflow:visible}
 input[type=range] {display:block;width:100%;accent-color:var(--signal);margin:0;cursor:pointer;height:28px}
+#position {
+  --thumb: 16px;
+  appearance: none;
+  border: 0;
+  padding: 0;
+  margin-left: calc(var(--first-bin) - var(--thumb) / 2);
+  width: calc(var(--bin-span) + var(--thumb));
+  background: linear-gradient(to right, var(--signal) var(--progress), var(--steel) var(--progress))
+              center / calc(100% - var(--thumb)) 5px no-repeat;
+}
+#position::-webkit-slider-thumb {
+  appearance: none;
+  width: var(--thumb);
+  height: var(--thumb);
+  border-radius: 50%;
+  background: var(--signal);
+}
+#position::-moz-range-thumb {
+  width: var(--thumb);
+  height: var(--thumb);
+  border: 0;
+  border-radius: 50%;
+  background: var(--signal);
+}
+#position::-moz-range-track {background: transparent}
+@media (forced-colors: active) {
+  #position {forced-color-adjust: none; --signal: Highlight; --steel: CanvasText}
+}
 .range-ends,.slider-head {display:flex;justify-content:space-between;gap:8px}
 .metrics {display:flex;border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
 .metrics>div {flex:1}

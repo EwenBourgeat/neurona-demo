@@ -301,6 +301,10 @@ function prepareRoute() {
   const w = 580, height = 94, left = 34, right = w - 5, base = 85;
   chartWidth = w;
   positionX = bin => left + (bin + .5)/profile.length*(right-left);
+  // The range thumb travels between the centres of the first and last plotted bins.
+  const first = positionX(0), last = positionX(profile.length - 1);
+  position.style.setProperty('--first-bin', `${100 * first / w}%`);
+  position.style.setProperty('--bin-span', `${100 * (last - first) / w}%`);
   const max = Math.max(1,...profile.map(cell=>cell[0] ?? 0));
   const y = ratio => base - ratio / max * (base-10);
   let d = '', continuous = false;
@@ -319,6 +323,7 @@ function prepareRoute() {
 }
 function updateRoute() {
   const bin = Number(position.value), m = bin * data.width;
+  position.style.setProperty('--progress', `${100 * bin / Math.max(1, profile.length - 1)}%`);
   const [ratio,n,shocks] = profile[bin];
   byId('km').textContent = km(m) + ' km';
   position.setAttribute('aria-valuetext',`${km(m)} kilomètres`);
