@@ -166,3 +166,32 @@ input[type=range] {display:block;width:100%;accent-color:var(--signal);margin:0;
 #route-chart {cursor:crosshair}
 @media(min-width:711px){.hero-copy{padding-bottom:76px}}
 @media(max-width:710px){.motion{width:29px;height:29px}.hero-copy{padding-bottom:64px}}
+#fleet-chart {margin-top:22px}
+#fleet-legend {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#fleet-legend p {grid-column:1/-1;color:var(--steel);font:11px/1.5 var(--mono);margin-bottom:5px}
+#fleet-legend div {border-top:2px dashed var(--steel);padding-top:7px}
+#fleet-legend div:nth-of-type(2) {border-top-style:dotted}
+#fleet-legend div:last-child {border-top:3px solid var(--signal)}
+#fleet-legend span,#fleet-legend b {display:block}
+#fleet-legend span {font-size:12px;color:var(--steel)}
+#fleet-legend b {margin-top:4px;font-size:clamp(16px,1.7vw,25px);font-variant-numeric:tabular-nums}
+.comparison {min-width:0;padding:clamp(18px,2.4vw,36px)}
+.metric-select {display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0;color:var(--steel);font-size:13px}
+.metric-select select {max-width:100%}
+.metric-row {display:grid;grid-template-columns:minmax(85px,1.2fr) minmax(32px,1fr) minmax(56px,auto);align-items:center;gap:10px;padding:7px 3px;border-top:1px solid var(--line);font-size:13px}
+.metric-row i {height:7px;min-width:1px;background:var(--mist)}
+.metric-row.selected {font-weight:700}
+.metric-row.selected i {background:var(--signal)}
+.metric-row b {font:600 12px var(--mono);text-align:right}
+.intro>p.rule {font-size:14px;border-left:3px solid var(--signal);padding-left:12px;margin-top:18px}
+#model-tables {overflow-x:auto;max-width:100%}
+#model-tables table {border-collapse:collapse;font:12px/1.5 var(--mono);width:100%;margin:16px 0 8px}
+#model-tables th,#model-tables td {border-bottom:1px solid var(--line);text-align:right;padding:5px}
+#model-tables th:first-child {text-align:left}
+#model-tables caption {text-align:left;font-weight:bold;margin:5px 0}
+@media(max-width:400px) {
+  .stations {min-width:0}
+  .stations a {min-width:0;gap:0}
+  .stations a:not(:last-child):after {min-width:0;margin-inline:2px}
+  .railnav {gap:8px}
+}

@@ -58,19 +58,22 @@
   <section id="rames" class="scene analysis" aria-labelledby="titre-rames" hidden>
     <div class="intro"><p class="eyebrow">Départager deux hypothèses</p>
       <h2 id="titre-rames" tabindex="-1">Le signal suit-il <em>la rame&nbsp;?</em></h2>
-      <p>Sur la voie commune, les deux moteurs du bogie B2 de DM2 vibrent davantage que ceux de M1 à vitesse comparable. L’atelier sait quel bogie examiner.</p>
+      <p id="fleet-finding"></p>
       <a class="text-next" href="#ligne">Chercher un lieu qui se répète <span>→</span></a>
     </div>
     <figure class="instrument">
-      <figcaption class="panel-top"><span>Bogie B2</span><span class="unit">DM2 / M1</span></figcaption>
-      <div class="readout"><strong id="sector-count"></strong><small>secteurs avec excès sur les deux moteurs</small></div>
-      <div id="sector-chart"></div>
-      <p class="panel-note">Chaque paire compare les deux rames dans un secteur, à lieu, sens et vitesse comparables. Au-dessus de ×1, DM2 vibre davantage.</p>
+      <figcaption class="panel-top"><span id="fleet-title"></span><span class="unit">Vrms médian · mg</span></figcaption>
+      <div id="fleet-chart"></div><div id="fleet-legend"></div>
+      <p class="panel-note">Chaque rame a sa table par moteur et vitesse. Le repère de flotte donne le même poids aux deux rames là où toutes deux ont été observées.</p>
+      <details class="method"><summary>Comparer les deux moteurs du B2 par secteur</summary>
+        <div class="readout"><strong id="sector-count"></strong><small>secteurs avec excès sur les deux moteurs</small></div>
+        <div id="sector-chart"></div><p>Rapports DM2 / M1 à lieu, sens et vitesse comparables. Au-dessus de ×1, DM2 vibre davantage.</p>
+      </details>
     </figure>
   </section>
   <section id="ligne" class="scene workspace" aria-labelledby="titre-ligne" hidden>
     <div class="work-head"><div><p class="eyebrow">Explorateur de voie</p><h2 id="titre-ligne" tabindex="-1">Où <em>inspecter&nbsp;?</em></h2></div>
-      <p>Déplacez le curseur. Un choc retrouvé au même endroit sur deux rames oriente l’équipe vers la voie.</p></div>
+      <p>La table statistique produit cette carte et classe les <b data-fact="candidates"></b> candidats à inspecter. Déplacez le curseur pour examiner les preuves.</p></div>
     <div class="console">
       <div class="scope">
         <div class="toolbar">
@@ -105,8 +108,23 @@
     </div>
     <details class="method"><summary>Méthode de comparaison</summary><p>Le tableau statistique, le gradient boosting de scikit-learn (HistGradientBoostingRegressor) et le réseau profond sont réappris sur M1 et les premiers passages terminés de DM2. L’erreur est moyennée par passage, puis entre passages. Le réseau est moyenné sur plusieurs initialisations. Seuls les points marqués ont été évalués.</p></details>
   </section>
+  <section id="modele" class="scene analysis" aria-labelledby="titre-modele" hidden>
+    <div class="intro"><p class="eyebrow">Une nouvelle rame</p>
+      <h2 id="titre-modele" tabindex="-1">Quel <em>modèle&nbsp;?</em></h2>
+      <p id="first-choice"></p><p id="fit-choice"></p>
+      <p class="rule" id="choice-rule"></p>
+      <a class="text-next" href="#choix">Voir le produit livré <span>→</span></a>
+    </div>
+    <figure class="instrument comparison"><figcaption class="panel-top" id="models-caption"></figcaption>
+      <label class="metric-select">Comparer par <select id="comparison-metric">
+        <option value="mae">Erreur moyenne (mg)</option><option value="energy">Énergie du réentraînement (Wh)</option><option value="time">Durée du réentraînement (s)</option>
+      </select></label>
+      <div id="model-bars"></div>
+      <details class="method"><summary>Voir les deux tableaux du carnet</summary><div id="model-tables"></div></details>
+    </figure>
+  </section>
   <section id="choix" class="scene analysis" aria-labelledby="titre-choix" hidden>
-    <div class="intro"><p class="eyebrow">Le choix de l’atelier</p><h2 id="titre-choix" tabindex="-1">Garder la table <em>lisible.</em></h2>
+    <div class="intro"><p class="eyebrow">Le produit livré</p><h2 id="titre-choix" tabindex="-1">Une carte que l’atelier <em>peut expliquer.</em></h2>
       <p id="model-choice"></p><p>Plusieurs IA ont proposé des méthodes. Des juges ont évalué les idées anonymisées. L’équipe humaine a choisi de comparer les rames et de confier l’inspection aux agents de terrain.</p>
       <a class="text-next" href="#suite">Voir la suite <span>→</span></a>
     </div>

@@ -17,6 +17,47 @@ def rows(path):
         yield from csv.DictReader(stream)
 
 
+def notebook_section(repo, filename, title):
+    notebook = json.loads((repo / "notebooks" / filename).read_text())
+    return next(text for cell in notebook["cells"] if cell["cell_type"] == "markdown"
+                for text in ["".join(cell["source"])] if text.splitlines()[0].lstrip("# ") == title)
+
+
+def model_tables(repo):
+    section = notebook_section(repo, "comparaison_ia.ipynb", "Le modèle d’IA retenu : le boosting adaptatif")
+    tables = []
+    for block in section.split("\n\n"):
+        if not block.startswith("| Modèle |"):
+            continue
+        lines = [line.strip().strip("|").split("|") for line in block.strip().splitlines()]
+        cells = [[value.strip().replace("**", "") for value in line] for line in lines]
+        tables.append(dict(headers=cells[0], rows=cells[2:]))
+    fixed, adaptive = tables
+    for table in (fixed, adaptive):
+        assert all(len(row) == len(table["headers"]) for row in table["rows"])
+    return dict(fixed=fixed, adaptive=adaptive)
+
+
+def fleet_profile(repo, final):
+    section = notebook_section(repo, "neurona_alstom.ipynb",
+                               "Les trois tableaux statistiques : train 1, train 2 et commun")
+    speed, motor = re.search(r"écart à (\d+) km/h sur ([\w-]+)", section).groups()
+    step = int(re.search(r"classe de vitesse de (\d+) km/h", section)[1])
+    by_speed = defaultdict(dict)
+    for row in rows(final / "profils_vitesse.csv"):
+        if row["voie"] == "commune" and row["homologue"] == motor and int(row["fenetres"]) >= 5:
+            by_speed[int(row["classe_kmh"])][row["train"]] = 1000 * float(row["vrms_median_g"])
+    curve = []
+    for k in range(min(by_speed), max(by_speed) + 1, step):
+        first = by_speed[k].get("lot1")
+        second = by_speed[k].get("lot2")
+        common = (first + second) / 2 if first is not None and second is not None else None
+        curve.append(dict(speed=k, m1=first, dm2=second, fleet=common))
+    point = by_speed[int(speed)]
+    assert all(f"{round(point[lot])} mg" in section for lot in ("lot1", "lot2"))
+    return dict(motor=motor, speed=int(speed), step=step, curve=curve)
+
+
 def route_profiles(final):
     values = defaultdict(list)
     journeys = defaultdict(set)
@@ -101,7 +142,8 @@ def build(repo):
                   windows=int(re.search(r"sur les (\d+) franchissements", report)[1]),
                   minGain=float(re.search(r"seuil utile de (\d+) mg", note)[1]),
                   spatialGainMg=1000 * float(spatial["gain_mae"]), spatialBlocks=int(spatial["plis"]),
-                  top=top, profiles=route_profiles(final), sectors=[s for _,s in sorted(sectors.items())],
+                  modelTables=model_tables(repo), fleetProfile=fleet_profile(repo, final),
+                  candidates=len(top), top=top, profiles=route_profiles(final), sectors=[s for _,s in sorted(sectors.items())],
                   future=test_sizes.pop(), tableCurve=table_curve, horizons=[dict(k=k, **h) for k,h in sorted(horizons.items())])
     assert len(top) == int(next(rows(final / "top_stats.csv"))["observed"])
     assert all(len(s) == 2 for s in result["sectors"])
