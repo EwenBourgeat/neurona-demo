@@ -21,7 +21,7 @@ def render(three, chrome, posters_only):
     site = Path(__file__).resolve().parents[1]
     media = site / "media"
     media.mkdir(exist_ok=True)
-    source = (site / "maquette/index.html").read_text()
+    source = (site.parent / "maquette/index.html").read_text()
     # La caméra et les pièces restent celles de la maquette. Le temps est ici
     # celui du film, indépendant de la vitesse de calcul de la machine.
     source = source.replace("https://cdn.jsdelivr.net/npm/three@0.165.0/", "/three/")
@@ -45,7 +45,7 @@ window.frameAt = boucle;
     with TemporaryDirectory() as working:
         folder = Path(working)
         (folder / "index.html").write_text(source)
-        (folder / "assets").symlink_to(site / "maquette/assets")
+        (folder / "assets").symlink_to(site.parent / "maquette/assets")
         (folder / "three").symlink_to(three.resolve())
         handler = functools.partial(QuietHandler, directory=folder)
         server = ThreadingHTTPServer(("127.0.0.1", 0), handler)

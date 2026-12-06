@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="fr" data-films="roulement approche moteur">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1E2328">
+  <meta name="description" content="Où envoyer l’équipe d’inspection ? Suivez les vibrations du métro et rejouez l’apprentissage d’une nouvelle rame.">
+  <title>Neurona — Voie ou train ?</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231E2328'/%3E%3Cpath d='M5 24l7-16h4L9 24zm8 0l7-16h4l-7 16z' fill='%232E9E6B'/%3E%3C/svg%3E">
+  <link rel="preload" as="image" href="media/train.webp">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="demo.js"></script>
+</head>
+<body>
+<header class="mast">
+  <a class="brand" href="#depart" aria-label="Neurona, accueil"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>neurona</a>
+  <span class="project">Data Challenge IA Pau <span>/</span> Alstom</span>
+  <a class="skip" href="#ligne">Explorer la ligne <span aria-hidden="true">↗</span></a>
+</header>
+<main id="story">
+  <section id="depart" class="scene cinema" aria-labelledby="titre-depart">
+    <div class="shot" id="shot-train">
+      <img src="media/train.webp" alt="Maquette du métro roulant au pied des montagnes." fetchpriority="high">
+    </div>
+    <div class="shade"></div>
+    <div class="hero-copy">
+      <p class="eyebrow"><span class="signal"></span> Inspection ferroviaire</p>
+      <h1 id="titre-depart" tabindex="-1">Voie ou <br><em>train&nbsp;?</em></h1>
+      <p>Un moteur vibre. Où envoyer l’équipe d’inspection&nbsp;? Nous comparons <span data-fact="passages"></span> passages de <span data-fact="trains"></span> rames pour orienter l’inspection.</p>
+      <a class="cta" href="#capteur">Suivre l’enquête <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="film-caption"><button class="motion" type="button" aria-label="Figer la scène">Ⅱ</button> Maquette 3D <span>/</span> Vue d’ensemble</div>
+  </section>
+  <section id="capteur" class="scene cinema" aria-labelledby="titre-capteur" hidden>
+    <div class="shot" id="shot-capteur"><img src="media/capteur.webp" alt="Sous la rame, l’accéléromètre au voyant vert est fixé au moteur TM1."></div>
+    <div class="shade"></div>
+    <div class="hero-copy">
+      <p class="eyebrow"><span class="signal"></span> À bord du métro</p>
+      <h2 id="titre-capteur" tabindex="-1">Au plus près<br>du <em>moteur.</em></h2>
+      <p>Sur chaque moteur instrumenté, un capteur mesure les secousses sur <b data-fact="axes"></b> axes, <b data-fact="hz"></b> fois par seconde.</p>
+      <a class="cta" href="#normal">Lire la vibration <span aria-hidden="true">→</span></a>
+    </div>
+    <span id="pin" hidden><span>Accéléromètre · TM1</span></span>
+    <div class="film-caption"><button class="motion" type="button" aria-label="Figer la scène">Ⅱ</button> Maquette 3D <span>/</span> Gros plan du bogie</div>
+  </section>
+  <section id="normal" class="scene analysis" aria-labelledby="titre-normal" hidden>
+    <div class="intro"><p class="eyebrow">Interpréter la mesure</p>
+      <h2 id="titre-normal" tabindex="-1">Combien vibre ce moteur <em>d’habitude&nbsp;?</em></h2>
+      <p>On résume les secousses sur <b data-fact="width"></b> mètres. La table de référence indique le niveau habituel pour ce moteur à cette vitesse.</p>
+      <a class="text-next" href="#rames">Comparer les rames <span>→</span></a>
+    </div>
+    <figure class="instrument bars">
+      <figcaption class="panel-top"><span>Mesuré et attendu</span><span class="unit">Vrms · millièmes de g</span></figcaption>
+      <div id="normal-bars"></div>
+      <p class="panel-note" id="normal-caption"></p>
+    </figure>
+  </section>
+  <section id="rames" class="scene analysis" aria-labelledby="titre-rames" hidden>
+    <div class="intro"><p class="eyebrow">Départager deux hypothèses</p>
+      <h2 id="titre-rames" tabindex="-1">Le signal suit-il <em>la rame&nbsp;?</em></h2>
+      <p id="fleet-finding"></p>
+      <a class="text-next" href="#ligne">Chercher un lieu qui se répète <span>→</span></a>
+    </div>
+    <figure class="instrument">
+      <figcaption class="panel-top"><span id="fleet-title"></span><span class="unit">Vrms médian · mg</span></figcaption>
+      <div id="fleet-chart"></div><div id="fleet-legend"></div>
+      <p class="panel-note">Chaque rame a sa table par moteur et vitesse. Le repère de flotte donne le même poids aux deux rames là où toutes deux ont été observées.</p>
+      <details class="method"><summary>Comparer les deux moteurs du B2 par secteur</summary>
+        <div class="readout"><strong id="sector-count"></strong><small>secteurs avec excès sur les deux moteurs</small></div>
+        <div id="sector-chart"></div><p>Rapports DM2 / M1 à lieu, sens et vitesse comparables. Au-dessus de ×1, DM2 vibre davantage.</p>
+      </details>
+    </figure>
+  </section>
+  <section id="ligne" class="scene workspace" aria-labelledby="titre-ligne" hidden>
+    <div class="work-head"><div><p class="eyebrow">Explorateur de voie</p><h2 id="titre-ligne" tabindex="-1">Où <em>inspecter&nbsp;?</em></h2></div>
+      <p>La table statistique produit cette carte et classe les <b data-fact="candidates"></b> candidats à inspecter. Déplacez le curseur pour examiner les preuves.</p></div>
+    <div class="console">
+      <div class="scope">
+        <div class="toolbar">
+          <label>Voie<select id="route"><option value="commune">Commune</option><option value="nouvelle">Nouvelle</option></select></label>
+          <label>Sens<select id="direction"><option value="O">Vers l’ouest</option><option value="E">Vers l’est</option></select></label>
+        </div>
+        <div class="current"><output id="km" for="position"></output><span>ligne schématique</span></div>
+        <div id="route-chart"></div>
+        <label class="sr" for="position">Position sur la voie en kilomètres</label><input id="position" type="range" min="0" value="0">
+        <div class="range-ends" id="route-ends"></div>
+        <div class="metrics"><div><small>Mesuré / attendu · tous passages</small><strong id="ratio"></strong></div><div><small>Passages avec choc confirmé*</small><strong id="shocks"></strong></div></div>
+        <p class="micro">Les repères verts situent les candidats. Ratio médian par tronçon de <span data-fact="width"></span> m. *Choc retrouvé sur un autre passage, moteur ou train.</p>
+      </div>
+      <aside class="card">
+        <label for="candidate">Candidats prioritaires</label><select id="candidate"></select>
+        <div id="evidence" aria-live="polite"></div>
+      </aside>
+    </div>
+  </section>
+  <section id="apprentissage" class="scene workspace" aria-labelledby="titre-apprentissage" hidden>
+    <div class="work-head"><div><p class="eyebrow">Rejeu temporel</p><h2 id="titre-apprentissage" tabindex="-1">Une rame <em>apprend.</em></h2></div>
+      <p>La nouvelle rame s’appelle DM2. Après chaque étape d’apprentissage, on fige les modèles. On compare leur erreur sur les mêmes <b data-fact="future"></b> passages futurs de DM2.</p></div>
+    <div class="console">
+      <div class="scope">
+        <div class="panel-top"><span>Erreur absolue moyenne</span><span class="unit">mg · millièmes de g</span></div>
+        <div id="learn-chart"></div>
+        <div class="slider-head"><label for="budget">Passages déjà parcourus</label><output id="budget-text" for="budget"></output></div>
+        <input id="budget" type="range" min="0" value="0"><div id="budget-ends" class="range-ends"></div>
+      </div>
+      <aside class="card"><p class="eyebrow">Étape mesurée</p><h3 id="learn-k"></h3><div id="scores"></div><p id="learn-note" class="panel-note"></p>
+        <button id="replay" class="outline" type="button">Rejouer les passages <span aria-hidden="true">▷</span></button></aside>
+    </div>
+    <details class="method"><summary>Méthode de comparaison</summary><p>Le tableau statistique, le gradient boosting de scikit-learn (HistGradientBoostingRegressor) et le réseau profond sont réappris sur M1 et les premiers passages terminés de DM2. L’erreur est moyennée par passage, puis entre passages. Le réseau est moyenné sur plusieurs initialisations. Seuls les points marqués ont été évalués.</p></details>
+  </section>
+  <section id="modele" class="scene analysis" aria-labelledby="titre-modele" hidden>
+    <div class="intro"><p class="eyebrow">Une nouvelle rame</p>
+      <h2 id="titre-modele" tabindex="-1">Quel <em>modèle&nbsp;?</em></h2>
+      <p id="first-choice"></p><p id="fit-choice"></p>
+      <p class="rule" id="choice-rule"></p>
+      <a class="text-next" href="#choix">Voir le produit livré <span>→</span></a>
+    </div>
+    <figure class="instrument comparison"><figcaption class="panel-top" id="models-caption"></figcaption>
+      <label class="metric-select">Comparer par <select id="comparison-metric">
+        <option value="mae">Erreur moyenne (mg)</option><option value="energy">Énergie du réentraînement (Wh)</option><option value="time">Durée du réentraînement (s)</option>
+      </select></label>
+      <div id="model-bars"></div>
+      <details class="method"><summary>Voir les deux tableaux du carnet</summary><div id="model-tables"></div></details>
+    </figure>
+  </section>
+  <section id="choix" class="scene analysis" aria-labelledby="titre-choix" hidden>
+    <div class="intro"><p class="eyebrow">Le produit livré</p><h2 id="titre-choix" tabindex="-1">Une carte que l’atelier <em>peut expliquer.</em></h2>
+      <p id="model-choice"></p><p>Plusieurs IA ont proposé des méthodes. Des juges ont évalué les idées anonymisées. L’équipe humaine a choisi de comparer les rames et de confier l’inspection aux agents de terrain.</p>
+      <a class="text-next" href="#suite">Voir la suite <span>→</span></a>
+    </div>
+    <figure class="instrument energy"><figcaption class="panel-top"><span>Énergie du produit fini</span><span class="unit">CodeCarbon</span></figcaption>
+      <div class="readout"><strong><span data-fact="energyWh"></span> <small>Wh</small></strong><small>pour le rejeu complet sur l’ordinateur partagé</small></div>
+      <p class="panel-note">Lecture des mesures, entraînement, contrôles, carte et carnets sous Docker. Processeur mesuré, mémoire estimée. Le bilan en exploitation dépendra aussi des déplacements d’inspection.</p>
+    </figure>
+  </section>
+  <section id="suite" class="scene analysis" aria-labelledby="titre-suite" hidden>
+    <div class="intro"><p class="eyebrow">Du prototype au terrain</p><h2 id="titre-suite" tabindex="-1">Le prochain passage <em>compte.</em></h2>
+      <p>Chaque rame a circulé un jour différent. L’effet du jour reste donc mêlé à celui de la rame. Les marges d’incertitude restent trop étroites sur la nouvelle rame.</p>
+      <a class="text-next" href="#ligne">Revenir aux candidats <span>→</span></a>
+    </div>
+    <div class="instrument outlook"><p class="eyebrow">Prochaines vérifications</p><h3>Confirmer sur place.</h3><p>Faire inspecter les candidats et confronter le classement aux constats de l’équipe voie.</p><h3>Changer de rame.</h3><p>Valider sur une troisième rame, puis tester le calcul embarqué à chaque passage.</p>
+      <details class="method"><summary>Sources et crédits</summary><div id="sources"></div><p>Décor et textures CC0 de Poly Haven. <a href="https://polyhaven.com/a/alps_field">Alps Field</a> (Andreas Mischok), <a href="https://polyhaven.com/a/leafy_grass">Leafy Grass</a> et <a href="https://polyhaven.com/a/rocks_ground_02">Rocks Ground 02</a>.</p></details>
+    </div>
+  </section>
+</main>
+<nav class="railnav" aria-label="Étapes de la démonstration">
+  <div class="stations"></div>
+  <div class="moves"><button id="prev" aria-label="Étape précédente">←</button><button id="next" aria-label="Étape suivante">→</button></div>
+</nav>
+<footer><span>Neurona <span class="divider">/</span> Ewen, Juan Manuel et Alexis</span><a href="https://github.com/EwenBourgeat/neurona">Dépôt du projet ↗</a></footer>
+<noscript>Activez JavaScript pour parcourir les résultats et utiliser les curseurs.</noscript>
+</body></html>

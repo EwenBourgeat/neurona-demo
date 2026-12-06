@@ -1,38 +1,26 @@
-# Neurona · Voie ou train ?
+# Neurona · À bord du métro
 
-[Ouvrir la démonstration](https://neurona-demo.vercel.app/) · [Explorer la ligne](https://neurona-demo.vercel.app/#ligne) · [Rejouer l’apprentissage](https://neurona-demo.vercel.app/#apprentissage)
+[Ouvrir l’animation](https://neurona-demo.vercel.app/)
 
-[Quel modèle pour une nouvelle rame ?](https://neurona-demo.vercel.app/#modele)
+Faites défiler la page pour suivre le train jusqu’au capteur, voir le repère sur la voie, puis reconnaître le bogie à faire examiner. Le bouton « Lire le récit » parcourt le même plan en une minute environ. Les flèches du clavier et le bouton en bas de l’écran permettent aussi d’avancer.
 
-Une enquête de maintenance ferroviaire pour le Data Challenge IA Pau, sujet Alstom. Les flèches permettent de parcourir les scènes. Les deux curseurs fonctionnent aussi au clavier. Le site statique se sert depuis la racine, sans build ni calcul distant.
+La caméra, le train et les repères partagent une seule scène Three.js issue de la maquette de l’équipe. Le déplacement des roues et des traverses suit le défilement. Les repères verts illustrent le raisonnement sur un décor schématique. Les deux valeurs affichées proviennent des résultats agrégés du [projet scientifique](https://github.com/EwenBourgeat/neurona), à la révision consignée dans `archive/resultats.json`.
 
-## Reproduire les résultats affichés
+## Ouvrir et emporter le récit
 
-Depuis ce dépôt et un checkout du [projet scientifique](https://github.com/EwenBourgeat/neurona), utiliser la révision indiquée dans `resultats.json` et lancer la commande suivante.
+Le site se sert depuis la racine sans build. Pour le tester localement et créer un fichier de secours autonome, exécuter les commandes suivantes.
 
 ```sh
-python3 tools/export_results.py ../neurona
+python3 tools/build_story.py --offline Neurona.html
 python3 -m http.server 8000
 ```
 
-Pour ouvrir la présentation depuis un fichier local, films inclus, générer le secours avec `python3 tools/build_offline.py Neurona.html`.
+Le fichier `Neurona.html` s’ouvre directement dans un navigateur. Les appareils sans accélération graphique, les machines dont la cadence reste basse et le fichier autonome utilisent un film précalculé avec la même caméra. La connexion et le processeur graphique restent facultatifs pour le secours.
 
-Le script lit uniquement les définitions et résultats versionnés. Il projette explicitement les champs utilisés par le site.
+## Reproduire le film
 
-- La ligne est une abscisse schématique. Chaque case présente la médiane des rapports mesuré/attendu de la carte, pour la voie et le sens choisis, avec au moins deux passages distincts. Les interruptions de la courbe indiquent un support insuffisant. Les chocs comptent les passages distincts avec confirmation à la tolérance publiée. Les fiches proviennent de `reports/final/top.csv`. Leurs médianes de Vrms portent sur les observations concordantes du lieu et peuvent différer de celles d’une seule case.
-- Les rapports des moteurs B2 proviennent de `experiments/ft3-decouverte/b2_secteurs.csv` (tous les passages). Les scores du rejeu proviennent de `apprentissage_horizons.csv`, apprentissage conjoint, et sont vérifiés contre `apprentissage_tableau.csv`. La table dispose en plus d’une mesure à chaque passage dans `jumeau_horizon.csv`, méthode `adapte`. L’export vérifie le même horizon et la concordance aux budgets communs. Les deux autres modèles affichent un tiret aux budgets non évalués. Le chiffre énergétique couvre le rejeu complet du produit Docker sur l’hôte Ubuntu dans `reports/final/energie.md`.
-- La scène « Quel modèle ? » reprend les deux tableaux de la section « Le modèle d’IA retenu » du carnet `notebooks/comparaison_ia.ipynb`. La scène des rames relit `reports/final/profils_vitesse.csv` pour B2-TM1 avec les critères de `notebooks/neurona_alstom.ipynb`. La courbe commune est la moyenne des deux médianes aux classes de vitesse partagées.
-- Les trois modèles du rejeu sont la table auto-calibrée, HistGradientBoostingRegressor de scikit-learn et le réseau profond réappris. La source et la portée de chaque résultat sont accessibles à la dernière étape.
+Avec Python, Playwright, Chrome et FFmpeg (libx264), lancer `python3 tools/render_film.py`. Sur un poste Linux avec affichage et GPU, l’option `--gpu` accélère le rendu. Le script sert les ressources en local et appelle le même moteur de scène à chaque position, dans l’ordre du défilement. `--cache <dossier>` permet de reprendre une génération interrompue en réutilisant ses images. Choisir un dossier vide pour un nouveau plan.
 
-## Images et mouvement
+Décor et textures CC0 de Poly Haven. [Alps Field](https://polyhaven.com/a/alps_field), [Leafy Grass](https://polyhaven.com/a/leafy_grass), [Rocks Ground 02](https://polyhaven.com/a/rocks_ground_02). Les retouches sont documentées dans [la maquette](maquette/assets/SOURCES.md). Three.js r165 et ses modules sont distribués sous [licence MIT](vendor/LICENSE).
 
-Les films et affiches proviennent de la maquette Three.js fournie dans `maquette/`. Le décor est illustratif. Le rendu est précalculé pour que le visiteur puisse ouvrir la démo sans WebGL. La préférence de mouvement réduit, l’économie de données signalée par le navigateur et une cadence insuffisante activent le mode images fixes.
-
-Pour régénérer les médias, installer Playwright pour Python dans un environnement local et disposer de Chrome, de FFmpeg avec libx264/libwebp et du paquet npm three@0.165.0. Le script sert uniquement les ressources locales pendant le rendu.
-
-```sh
-npm install --prefix /tmp/neurona-render three@0.165.0
-python tools/render_scene.py /tmp/neurona-render/node_modules/three --chrome /usr/bin/google-chrome
-```
-
-Décor et textures CC0 de Poly Haven. [Alps Field](https://polyhaven.com/a/alps_field), [Leafy Grass](https://polyhaven.com/a/leafy_grass), [Rocks Ground 02](https://polyhaven.com/a/rocks_ground_02). Les retouches sont documentées dans [les crédits de la maquette](maquette/assets/SOURCES.md).
+[L’ancienne présentation détaillée est conservée dans archive/](archive/).
