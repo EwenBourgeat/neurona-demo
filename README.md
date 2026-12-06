@@ -6,6 +6,8 @@ Application pour importer une acquisition ferroviaire et comparer la table stati
 
 [Ouvrir Neurona sur Vercel](https://neurona-demo.vercel.app/). Glisser un fichier ou choisir **Lancer l’exemple** pour analyser quatre passages réels de DM2. Au premier calcul, le navigateur télécharge le moteur scientifique. Il traite les mesures sur l’appareil et conserve les rapports dans ce navigateur. Le bouton de téléchargement exporte les prédictions en CSV. Pour une campagne de plusieurs gigaoctets, utiliser la station Python décrite ci-dessous.
 
+Le navigateur utilise scikit-learn 1.7.0 avec Pyodide 0.28.3 et la station utilise scikit-learn 1.9.1. Sur les quatre passages de l’exemple, la table donne 76,20 mg dans les deux cas. Le boosting donne 64,50 mg dans le navigateur et 64,48 mg sur la station.
+
 ## Lancer la station
 
 Dans la version à télécharger, décompresser le dossier puis lancer `python3.12 lancer.py`. Le premier démarrage installe les dépendances et ouvre le navigateur. Les démarrages suivants réutilisent l’environnement installé.
