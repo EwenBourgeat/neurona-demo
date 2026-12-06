@@ -160,3 +160,9 @@ input[type=range] {display:block;width:100%;accent-color:var(--signal);margin:0;
   .toolbar{gap:12px}.toolbar label{font-size:10px}.unit{font-size:10px}
 }
 @media(prefers-reduced-motion:no-preference){.analysis:not([hidden]),.workspace:not([hidden]){animation:appear .24s ease-out}@keyframes appear{from{opacity:.55;transform:translateY(4px)}to{opacity:1;transform:none}}}
+.film-caption {display:flex;align-items:center;gap:4px}
+.motion {display:grid;place-items:center;width:34px;height:34px;margin-right:6px;border:1px solid rgba(238,240,238,.5);border-radius:50%;background:rgba(30,35,40,.5);color:var(--paper);font:16px/1 Arial}
+.motion:hover {background:var(--ink)}
+#route-chart {cursor:crosshair}
+@media(min-width:711px){.hero-copy{padding-bottom:76px}}
+@media(max-width:710px){.motion{width:29px;height:29px}.hero-copy{padding-bottom:64px}}

@@ -45,7 +45,18 @@ function stopFilm() {
   film.remove();
   film = undefined;
 }
+function syncMotion() {
+  document.querySelectorAll('.motion').forEach(button => {
+    button.textContent = light ? '▷' : 'Ⅱ';
+    button.setAttribute('aria-label', light ? 'Animer la scène' : 'Figer la scène');
+    button.title = button.getAttribute('aria-label');
+  });
+}
+document.querySelectorAll('.motion').forEach(button => {
+  button.onclick = () => { light = !light; startFilm(-1); };
+});
 function startFilm(previous) {
+  syncMotion();
   stopFilm();
   const id = scenes[current].id;
   byId('pin').hidden = id !== 'capteur' || !sensorPoint;
@@ -89,6 +100,7 @@ function startFilm(previous) {
       const q = video.getVideoPlaybackQuality?.();
       if (frames * 1000 / (time - start) < 22 || (q?.totalVideoFrames > 25 && q.droppedVideoFrames / q.totalVideoFrames > .2)) {
         light = true;
+        syncMotion();
         fallback();
         return;
       }
@@ -154,7 +166,7 @@ function charts() {
   const p = data.top[0], max = Math.max(p.expected,p.measured);
   byId('normal-bars').innerHTML = [['Niveau attendu',p.expected],['Niveau mesuré',p.measured]].map(([name,value]) =>
     `<div class="bar-row"><div><span>${name}</span><strong>${number(value*1000,1)}</strong></div><i style="width:${100*value/max}%"></i></div>`).join('');
-  byId('normal-caption').textContent = `Au premier lieu classé, de ${km(p.start)} à ${km(p.end)} km vers l’ouest. Médianes des observations concordantes. L’écart motive une comparaison avec les autres passages.`;
+  byId('normal-caption').textContent = `Au premier lieu classé, de ${km(p.start)} à ${km(p.end)} km vers l’${p.direction === 'O' ? 'ouest' : 'est'}. Médianes des observations concordantes. L’écart motive une comparaison avec les autres passages.`;
   const sectors = data.sectors;
   byId('sector-count').textContent = number(sectors.filter(s => Object.values(s).every(v=>v>1)).length) + ' / ' + number(sectors.length);
   const w = 450, h = 146, left = 34, bottom = 115;
@@ -177,7 +189,7 @@ function evidence(p) {
     return;
   }
   const signal = [p.zone && 'Vibration répétée', p.shock && 'choc'].filter(Boolean).join(' + ');
-  byId('evidence').innerHTML = `<span class="tag">${signal} · ${p.attribution === 'voie' ? 'équipe voie' : 'origine indéterminée'}</span><h3>Pourquoi inspecter ici&nbsp;?</h3><p class="reason"></p><p class="proof"><strong>${p.matches} / ${p.observed}</strong> passages concordants<br>${km(p.start)}–${km(p.end)} km · vers l’${p.direction === 'O' ? 'ouest' : 'est'}</p>`;
+  byId('evidence').innerHTML = `<span class="tag">${signal} · ${p.attribution === 'voie' ? 'équipe voie' : 'origine indéterminée'}</span><h3>Pourquoi inspecter ici&nbsp;?</h3><p class="reason"></p><p class="proof"><strong>${p.matches} / ${p.observed}</strong> passages concordants sur le secteur<br>${km(p.start)}–${km(p.end)} km · vers l’${p.direction === 'O' ? 'ouest' : 'est'}</p>`;
   byId('evidence').querySelector('.reason').textContent = p.reason;
 }
 const position = byId('position'), route = byId('route'), direction = byId('direction'), candidate = byId('candidate');
@@ -235,6 +247,13 @@ function wireRoute() {
   candidate.onchange = () => selectCandidate(candidate.value);
   position.oninput = updateRoute;
   for (const control of [route,direction]) control.onchange = () => {prepareRoute();updateRoute();};
+  byId('route-chart').onclick = event => {
+    const box = event.currentTarget.getBoundingClientRect();
+    const plotX = (event.clientX - box.left) / box.width * chartWidth;
+    const bin = Math.round((plotX - positionX(0)) / (positionX(1) - positionX(0)));
+    position.value = Math.max(0, Math.min(profile.length - 1, bin));
+    updateRoute();
+  };
   selectCandidate(data.top[0].rank);
 }
 
@@ -252,33 +271,39 @@ function prepareLearning() {
     const y = learningY(tick);
     learningBase += line(left,y,right,y,'#ced2d2') + label(left-8,y+4,number(tick),'end');
   }
-  for (const k of [data.horizons[0].k, ...data.horizons.filter(r=>r.k>=8).map(r=>r.k)]) {
+  const ticks = data.horizons.filter((r,i,rows)=>i === 0 || learningX(r.k) - learningX(rows[i-1].k) > 42);
+  for (const {k} of ticks) {
     learningBase += label(learningX(k),h-4,number(k),'middle');
   }
   for (const m of models) {
-    const points = data.horizons.map(r=>learningX(r.k)+','+learningY(r[m.key])).join(' ');
+    const samples = m.key === 'table' ? data.tableCurve.map((value,k)=>[k,value]) : data.horizons.map(r=>[r.k,r[m.key]]);
+    const points = samples.map(([k,value])=>learningX(k)+','+learningY(value)).join(' ');
     learningBase += `<polyline points="${points}" fill="none" stroke="${m.color}" stroke-width="2" stroke-dasharray="${m.dash}"/>`;
-    for (const r of data.horizons) learningBase += `<circle cx="${learningX(r.k)}" cy="${learningY(r[m.key])}" r="2.6" fill="${m.color}"/>`;
+    for (const [k,value] of samples) learningBase += `<circle cx="${learningX(k)}" cy="${learningY(value)}" r="${m.key === 'table' ? 1.8 : 2.6}" fill="${m.color}"/>`;
   }
   budget.max = max;
   byId('budget-ends').innerHTML = `<span>À froid</span><span>${max} passages</span>`;
-  byId('model-choice').textContent = `À ${last.k} passages, le boosting devance la table de ${number(last.table-last.boosting,2)} mg. Ce gain reste sous le seuil utile de ${number(data.minGain)} mg retenu par l’équipe.`;
+  byId('model-choice').textContent = `Sur ${data.spatialBlocks} blocs de voie tenus à l’écart, le boosting réduit l’erreur moyenne de ${number(data.spatialGainMg,2)} mg face à la table. Le seuil de gain utile fixé par l’équipe était de ${number(data.minGain)} mg.`;
 }
 function learn() {
   const k = Number(budget.value);
   const row = data.horizons.filter(r=>r.k<=k).at(-1);
   byId('budget-text').textContent = number(k);
-  budget.setAttribute('aria-valuetext', `${k} passages, dernière évaluation à ${row.k}`);
+  budget.setAttribute('aria-valuetext', `${k} passages terminés`);
   const x = learningX(k);
   let body = learningBase + line(x,6,x,180,'#1E2328','3 3');
-  for (const m of models) body += `<circle cx="${learningX(row.k)}" cy="${learningY(row[m.key])}" r="4" fill="${m.color}" stroke="#EEF0EE" stroke-width="1"/>`;
+  const scores = {table:data.tableCurve[k], boosting:k === row.k ? row.boosting : null, profond:k === row.k ? row.profond : null};
+  for (const m of models) {
+    if (scores[m.key] !== null) body += `<circle cx="${x}" cy="${learningY(scores[m.key])}" r="4" fill="${m.color}" stroke="#EEF0EE" stroke-width="1"/>`;
+  }
   byId('learn-chart').innerHTML = svg(570,204,"Erreur en mg selon le nombre de passages d’apprentissage",body);
-  byId('learn-k').textContent = row.k ? `Après ${row.k} passage${row.k>1?'s':''}` : 'À froid';
-  byId('scores').innerHTML = models.map(m=>`<div class="score"><span><i class="keyline ${m.key}"></i>${m.name}</span><b>${number(row[m.key],2)} mg</b></div>`).join('');
+  byId('learn-k').textContent = k ? `Après ${k} passage${k>1?'s':''}` : 'À froid';
+  byId('scores').innerHTML = models.map(m=>`<div class="score"><span><i class="keyline ${m.key}"></i>${m.name}</span><b>${scores[m.key] === null ? '—' : number(scores[m.key],2) + ' mg'}</b></div>`).join('');
   const next = data.horizons.find(r=>r.k>k);
-  byId('learn-note').textContent = k !== row.k ? `Dernière mesure à ${row.k} passages. Prochaine évaluation à ${next.k}.` :
+  byId('learn-note').textContent = k !== row.k ? `Seule la table a été évaluée à ce passage. Prochaine comparaison des trois modèles à ${next.k} passages.` :
     k === 0 ? 'Les modèles connaissent la rame M1. DM2 arrive pour son premier passage.' :
     k === 1 ? 'Dès le premier passage de DM2, le boosting s’ajuste le plus vite.' :
+    k === Number(budget.max) ? `Sur cette rame, le boosting et le réseau finissent à ${number(row.profond - row.boosting,2)} mg d’écart.` :
     'Une erreur plus faible correspond à une meilleure estimation de la vibration.';
 }
 function wireLearning() {
@@ -307,7 +332,7 @@ try {
   });
   charts();wireRoute();wireLearning();
   const files = [['Classement et preuves','reports/final/top.csv'],['Comparaison des rames','experiments/ft3-decouverte/b2_secteurs.csv'],
-    ['Erreurs sur les mêmes passages','experiments/ft3-decouverte/apprentissage_horizons.csv'],['Énergie du produit fini','reports/final/energie.md']];
+    ['Comparaison des trois modèles','experiments/ft3-decouverte/apprentissage_horizons.csv'],['Table après chaque passage','experiments/ft3-decouverte/jumeau_horizon.csv'],['Validation sur les blocs de voie','experiments/comparatif-modeles/resultats.csv'],['Énergie du produit fini','reports/final/energie.md']];
   byId('sources').innerHTML = files.map(([name,file])=>`<p><a href="${repo}/blob/${data.revision}/${file}">${name} ↗</a></p>`).join('');
   sensorPoint = await loadJSON('media/repere.json');
   pinPosition();

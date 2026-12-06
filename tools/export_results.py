@@ -7,7 +7,7 @@ import gzip
 import json
 from pathlib import Path
 import re
-from statistics import median
+from statistics import mean, median
 import subprocess
 
 
@@ -75,17 +75,34 @@ def build(repo):
                 for field, value in r.items():
                     if match := re.fullmatch(r"(\d+) passages \(mg\)", field):
                         assert abs(float(value) - horizons[int(match[1])][key]) < .000051
+    # Le cycle précédent publie la même table sur le même horizon à chaque k.
+    # Vérifier les passages et les budgets communs avant de réunir les séries.
+    table_tests = defaultdict(dict)
+    for r in rows(ft / "jumeau_horizon.csv"):
+        if r["methode"] == "adapte":
+            group = table_tests[int(r["anterieurs"])]
+            assert r["passage_test"] not in group
+            group[r["passage_test"]] = float(r["mae_mg"])
+    fixed_test = set(table_tests[0])
+    assert len(fixed_test) == next(iter(test_sizes))
+    assert all(set(v) == fixed_test for v in table_tests.values())
+    assert sorted(table_tests) == list(range(max(horizons) + 1))
+    table_curve = [mean(table_tests[k].values()) for k in sorted(table_tests)]
+    assert all(abs(table_curve[k] - h["table"]) < 1e-6 for k,h in horizons.items())
     axes = ast.literal_eval(re.search(r"^AXES = (\[.*\])", (repo / "src/exploration.py").read_text(), re.M)[1])
     width = int(re.search(r"franchissements de (\d+) m", note)[1])
     n, trains = re.search(r"de (\d+) passages et (\d+) train", report).groups()
     docker = re.search(r"Commande Docker sur l’hôte [^|]+\|[^|]+\| ([\d,]+) Wh", energy)[1]
+    spatial = next(r for r in rows(repo / "experiments/comparatif-modeles/resultats.csv")
+                   if r["plan"] == "blocs5" and r["modele"] == "boosting")
     result = dict(revision=subprocess.check_output(["git", "-C", repo, "rev-parse", "HEAD"], text=True).strip(),
                   width=width, hz=int(re.search(r"\((\d+) Hz\)", note)[1]), axes=len(axes),
                   passages=int(n), trains=int(trains), energyWh=float(docker.replace(",", ".")),
                   windows=int(re.search(r"sur les (\d+) franchissements", report)[1]),
                   minGain=float(re.search(r"seuil utile de (\d+) mg", note)[1]),
+                  spatialGainMg=1000 * float(spatial["gain_mae"]), spatialBlocks=int(spatial["plis"]),
                   top=top, profiles=route_profiles(final), sectors=[s for _,s in sorted(sectors.items())],
-                  future=test_sizes.pop(), horizons=[dict(k=k, **h) for k,h in sorted(horizons.items())])
+                  future=test_sizes.pop(), tableCurve=table_curve, horizons=[dict(k=k, **h) for k,h in sorted(horizons.items())])
     assert len(top) == int(next(rows(final / "top_stats.csv"))["observed"])
     assert all(len(s) == 2 for s in result["sectors"])
     return result

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr" data-films="roulement">
+<html lang="fr" data-films="roulement approche moteur">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -26,10 +26,10 @@
     <div class="hero-copy">
       <p class="eyebrow"><span class="signal"></span> Inspection ferroviaire</p>
       <h1 id="titre-depart" tabindex="-1">Voie ou <br><em>train&nbsp;?</em></h1>
-      <p>Un moteur vibre. Où envoyer l’équipe d’inspection&nbsp;? Les passages du métro nous aident à choisir.</p>
+      <p>Un moteur vibre. Où envoyer l’équipe d’inspection&nbsp;? Nous comparons <span data-fact="passages"></span> passages de <span data-fact="trains"></span> rames pour orienter l’inspection.</p>
       <a class="cta" href="#capteur">Suivre l’enquête <span aria-hidden="true">→</span></a>
     </div>
-    <div class="film-caption">Maquette 3D <span>/</span> Vue d’ensemble</div>
+    <div class="film-caption"><button class="motion" type="button" aria-label="Figer la scène">Ⅱ</button> Maquette 3D <span>/</span> Vue d’ensemble</div>
   </section>
   <section id="capteur" class="scene cinema" aria-labelledby="titre-capteur" hidden>
     <div class="shot" id="shot-capteur"><img src="media/capteur.webp" alt="Sous la rame, l’accéléromètre au voyant vert est fixé au moteur TM1."></div>
@@ -41,7 +41,7 @@
       <a class="cta" href="#normal">Lire la vibration <span aria-hidden="true">→</span></a>
     </div>
     <span id="pin" hidden><span>Accéléromètre · TM1</span></span>
-    <div class="film-caption">Maquette 3D <span>/</span> Gros plan du bogie</div>
+    <div class="film-caption"><button class="motion" type="button" aria-label="Figer la scène">Ⅱ</button> Maquette 3D <span>/</span> Gros plan du bogie</div>
   </section>
   <section id="normal" class="scene analysis" aria-labelledby="titre-normal" hidden>
     <div class="intro"><p class="eyebrow">Interpréter la mesure</p>
@@ -50,7 +50,7 @@
       <a class="text-next" href="#rames">Comparer les rames <span>→</span></a>
     </div>
     <figure class="instrument bars">
-      <figcaption class="panel-top"><span>Mesuré et attendu</span><span class="unit">Vrms · mg</span></figcaption>
+      <figcaption class="panel-top"><span>Mesuré et attendu</span><span class="unit">Vrms · millièmes de g</span></figcaption>
       <div id="normal-bars"></div>
       <p class="panel-note" id="normal-caption"></p>
     </figure>
@@ -81,8 +81,8 @@
         <div id="route-chart"></div>
         <label class="sr" for="position">Position sur la voie en kilomètres</label><input id="position" type="range" min="0" value="0">
         <div class="range-ends" id="route-ends"></div>
-        <div class="metrics"><div><small>Mesuré / attendu</small><strong id="ratio"></strong></div><div><small>Passages avec choc confirmé*</small><strong id="shocks"></strong></div></div>
-        <p class="micro">Ratio médian par tronçon de <span data-fact="width"></span> m. *Choc retrouvé sur un autre passage, moteur ou train.</p>
+        <div class="metrics"><div><small>Mesuré / attendu · tous passages</small><strong id="ratio"></strong></div><div><small>Passages avec choc confirmé*</small><strong id="shocks"></strong></div></div>
+        <p class="micro">Les repères verts situent les candidats. Ratio médian par tronçon de <span data-fact="width"></span> m. *Choc retrouvé sur un autre passage, moteur ou train.</p>
       </div>
       <aside class="card">
         <label for="candidate">Candidats prioritaires</label><select id="candidate"></select>
@@ -92,7 +92,7 @@
   </section>
   <section id="apprentissage" class="scene workspace" aria-labelledby="titre-apprentissage" hidden>
     <div class="work-head"><div><p class="eyebrow">Rejeu temporel</p><h2 id="titre-apprentissage" tabindex="-1">Une rame <em>apprend.</em></h2></div>
-      <p>Après chaque étape d’apprentissage, on fige les modèles. On compare leur erreur sur les mêmes <b data-fact="future"></b> passages futurs de DM2.</p></div>
+      <p>La nouvelle rame s’appelle DM2. Après chaque étape d’apprentissage, on fige les modèles. On compare leur erreur sur les mêmes <b data-fact="future"></b> passages futurs de DM2.</p></div>
     <div class="console">
       <div class="scope">
         <div class="panel-top"><span>Erreur absolue moyenne</span><span class="unit">mg · millièmes de g</span></div>
